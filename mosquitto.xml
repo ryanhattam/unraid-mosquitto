@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Mosquitto</Name>
+
+  <Repository>ghcr.io/ryanhattam/unraid-mosquitto:latest</Repository>
+  <Registry>https://github.com/ryanhattam/unraid-mosquitto/pkgs/container/unraid-mosquitto</Registry>
+
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+
+  <Support>https://github.com/ryanhattam/unraid-mosquitto/issues</Support>
+  <Project>https://mosquitto.org</Project>
+  <Overview>
+    Eclipse Mosquitto is a lightweight, open-source MQTT message broker (v2).&#xD;
+    &#xD;
+    This template auto-generates a working mosquitto.conf on first run using the settings below — no manual config editing required to get started.&#xD;
+    &#xD;
+    Note: settings below only apply on first run. To reconfigure, delete mosquitto.conf from the config path and restart.&#xD;
+    &#xD;
+    To add users (when anonymous access is disabled):&#xD;
+    docker exec -it Mosquitto mosquitto_passwd /mosquitto/config/passwd &lt;username&gt;&#xD;
+    Then restart the container.&#xD;
+    &#xD;
+    Network mode note: if IoT devices use mDNS/multicast discovery and cannot find the broker, switch Network Type to "Host" in advanced settings.
+  </Overview>
+
+  <Category>HomeAutomation: Network:</Category>
+  <WebUI/>
+
+  <TemplateURL>https://raw.githubusercontent.com/ryanhattam/unraid-mosquitto/main/mosquitto.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/ryanhattam/unraid-mosquitto/main/icon.png</Icon>
+
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+
+  <!-- ── Variables ─────────────────────────────────────────────────────────── -->
+
+  <Config
+    Name="Allow Anonymous Access"
+    Target="ALLOW_ANONYMOUS"
+    Default="true"
+    Mode=""
+    Description="Allow clients to connect without a username and password. Set to false to require authentication. If disabled, add users with: docker exec -it Mosquitto mosquitto_passwd /mosquitto/config/passwd &lt;username&gt; — then restart. Only applies on first run."
+    Type="Variable"
+    Display="always"
+    Required="false"
+    Mask="false">true</Config>
+
+  <Config
+    Name="Enable WebSockets"
+    Target="ENABLE_WEBSOCKETS"
+    Default="true"
+    Mode=""
+    Description="Enable MQTT over WebSockets on port 9001. Required for browser-based MQTT clients (e.g. Node-RED dashboard). Disable if not needed — also remove or blank the WebSockets port mapping below. Only applies on first run."
+    Type="Variable"
+    Display="always"
+    Required="false"
+    Mask="false">true</Config>
+
+  <Config
+    Name="Enable Logging"
+    Target="ENABLE_LOGGING"
+    Default="true"
+    Mode=""
+    Description="Write broker logs to /mosquitto/log/mosquitto.log and Docker log output. Disable to silence all logging. Only applies on first run."
+    Type="Variable"
+    Display="always"
+    Required="false"
+    Mask="false">true</Config>
+
+  <!-- ── Ports ─────────────────────────────────────────────────────────────── -->
+
+  <Config
+    Name="MQTT Port"
+    Target="1883"
+    Default="1883"
+    Mode="tcp"
+    Description="Standard MQTT port. Change the left value to use a different host port (e.g. if 1883 is already in use)."
+    Type="Port"
+    Display="always"
+    Required="true"
+    Mask="false">1883</Config>
+
+  <Config
+    Name="WebSockets Port"
+    Target="9001"
+    Default="9001"
+    Mode="tcp"
+    Description="MQTT over WebSockets port. Only active if Enable WebSockets is set to true. Removing this mapping alone is not enough — also set Enable WebSockets to false so the listener is not written to mosquitto.conf."
+    Type="Port"
+    Display="always"
+    Required="false"
+    Mask="false">9001</Config>
+
+  <!-- ── Paths ──────────────────────────────────────────────────────────────── -->
+
+  <Config
+    Name="Config Path"
+    Target="/mosquitto/config"
+    Default="/mnt/user/appdata/mosquitto/config"
+    Mode="rw"
+    Description="Stores mosquitto.conf and the passwd file. Config is generated automatically on first run from the settings above. Edit mosquitto.conf directly for advanced options."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/mosquitto/config</Config>
+
+  <Config
+    Name="Data Path"
+    Target="/mosquitto/data"
+    Default="/mnt/user/appdata/mosquitto/data"
+    Mode="rw"
+    Description="Persistent message store. Retained messages and QoS queues are saved here and survive container restarts."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/mosquitto/data</Config>
+
+  <Config
+    Name="Log Path"
+    Target="/mosquitto/log"
+    Default="/mnt/user/appdata/mosquitto/log"
+    Mode="rw"
+    Description="Log file output directory. Ignored if Enable Logging is set to false."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/mosquitto/log</Config>
+
+</Container>
